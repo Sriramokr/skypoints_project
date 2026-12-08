@@ -1,27 +1,50 @@
 # Original input validation
 
-The supplied AUS.xlsx, USA(in).csv and IND.xlsx were processed in a fresh local SQLite database, together with the existing global and redemption examples. The reporting and feed date remains 2024-01-15 for comparison; it is not the actual delivery date.
+The original `AUS.xlsx`, `USA(in).csv` and `IND.xlsx` files were processed with the global and redemption examples in a separate local SQLite database and in Snowflake's `SKYPOINTS_DB.ORIGINAL_TEST` schema. Both runs used January 15, 2024 as the comparison feed and reporting date; it is not the actual file delivery date.
 
-| Metric | Reconstructed demo | Actual files + global example |
-|---|---:|---:|
-| Raw members | 14 | 14 |
-| Valid staging versions | 12 | 13 |
-| Current members | 12 | 13 |
-| Australia | 3 | 3 |
-| USA | 4 | 4 |
-| India | 3 | 4 |
-| Philippines | 1 | 1 |
-| Canada | 1 | 1 |
-| Redemption transactions | 2 | 2 |
-| Python quality errors | 2 | 1 |
-| Python quality warnings | 8 | 0 |
+## Results
 
-The original country files supply nine rows; eight are accepted. The remaining error is an invalid mandatory Australian enrollment date. Previously unreadable screenshot dates are now available in the actual Excel files. Missing optional DOB remains null. The source-specific ID policy is unchanged; a verified identity crosswalk is needed to link country-local identifiers.
+| Metric | Reconstructed demo (Python) | Original files + examples (Python) | Original files + examples (Snowflake) |
+|---|---:|---:|---:|
+| Raw member records | 14 | 14 | 14 |
+| Valid staging records | 12 | 13 | 13 |
+| Current members | 12 | 13 | 13 |
+| Australia | 3 | 3 | 3 |
+| USA | 4 | 4 | 4 |
+| India | 3 | 4 | 4 |
+| Philippines | 1 | 1 | 1 |
+| Canada | 1 | 1 | 1* |
+| Redemption transactions | 2 | 2 | 2 |
+| Quality errors | 2 | 1 | 1 |
+| Quality warnings | 8 | 0 | 2 |
 
-Two compatibility fixes were made: mapping `Individual or Corporate` to `individual`, and exporting Excel typed dates in the source-specific format expected by Snowflake. The 11 existing and 3 new regression tests passed locally (14 passed). The original-file Snowflake run is still pending. The previous live Snowflake demo and synthetic migration test were on reconstructed inputs; do not combine their metrics with the original-file results.
+*The Canada cell in the Snowflake country result was obscured; one is the expected value, consistent with the current-member total and the other visible country counts.
 
-Keep actual files and derived member-level exports private unless the data owner authorizes publication. Run locally with the files under ignored `data/private/` and a fresh database, e.g.:
+The original country files contain nine records, of which eight are accepted. The remaining record has an invalid mandatory Australian enrollment date (`2021-13-13`). Dates that were unreadable in the initial previews are available in the original files. A missing optional DOB remains null. Country-local identity keys are unchanged.
+
+Snowflake reported one `enrollment:INVALID` error, one `dob:INVALID` warning and one `flight:INVALID` warning. Python reported one error and no warnings. This difference reflects nonidentical validation behavior; the implementations have matching aggregate member and transaction counts but full validation parity has not been established.
+
+## Compatibility changes
+
+- Map the Indian `Individual or Corporate` header to the canonical `individual` field.
+- Export typed Excel dates using the source-specific format expected by the Snowflake parser.
+- Add three regression tests to the existing 11-test suite.
+
+The complete suite passed in Codespaces (14 tests, 0.15 seconds). The original-input Snowflake run produced zero duplicate current members, zero duplicate transaction keys and zero unmatched redemption transactions.
+
+## Reproduction
+
+The original files belong under the ignored `data/private/` directory. From the repository root:
 
 ```bash
-python -m src.pipeline --member AUS=data/private/AUS.xlsx --member 'USA=data/private/USA(in).csv' --member IND=data/private/IND.xlsx --member GLOBAL=data/demo/global.psv --redemption data/demo/redemption.json --feed-date 2024-01-15 --as-of 2024-01-15 --db output/original/skypoints.sqlite --output output/original
+python -m src.pipeline \
+  --member AUS=data/private/AUS.xlsx \
+  --member 'USA=data/private/USA(in).csv' \
+  --member IND=data/private/IND.xlsx \
+  --member GLOBAL=data/demo/global.psv \
+  --redemption data/demo/redemption.json \
+  --feed-date 2024-01-15 --as-of 2024-01-15 \
+  --db output/original/skypoints.sqlite --output output/original
 ```
+
+For Snowflake, use the same input paths with `src.export_landing`, upload the output JSONL files into a separate stage under `ORIGINAL_TEST`, then follow the warehouse execution sequence in the README. Only authorized data should be transferred to or retained in a cloud account.
