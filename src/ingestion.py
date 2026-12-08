@@ -8,7 +8,7 @@ ALIASES = {
  'tier':['tiertype','tiercode','tier'], 'dob':['dateofbirth','dob'],
  'enrollment':['dateofenrollment','enrollmentdate','enrollment','enrolldate','enrolldt'],
  'flight':['dateofflight','flightdate','lastflightdate','flightdt'],
- 'individual':['individual'], 'country':['country','county'], 'agent':['agentname'],
+ 'individual':['individual','individualorcorporate'], 'country':['country','county'], 'agent':['agentname'],
  'state':['state'], 'postcode':['postcode'], 'active':['isactive','activemember','flag']}
 
 
