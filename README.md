@@ -2,9 +2,9 @@
 
 A batch-oriented member-profile and mileage-redemption pipeline for a global airline loyalty program. This repository provides a runnable Python/SQLite reference implementation and a Snowflake SQL deployment blueprint. The reference implementation is for local verification, not a claim of billion-row performance.
 
-## Run locally
+## Local Execution and Testing
 
-Python 3.10+; no external service or credentials needed for the screenshot demo. From the repository root:
+Python 3.10+ is required to execute the local ETL pipeline and automated tests. The bundled demonstration dataset allows execution without external services or Snowflake credentials. Run the following commands from the repository root:
 
 ```bash
 python -m venv .venv
