@@ -92,8 +92,7 @@ Snowflake detected 2 invalid enrollment dates, 5 invalid DOB warnings and 4 flig
 
 ### Verification Boundary
 
-Live Snowflake demo testing has been completed using reconstructed sample datasets. Original source-file validation, full SQL/Python validation parity, production orchestration, identity governance, incremental redemption processing and billion-record performance testing remain pending.
-
+Live Snowflake testing has been completed using both reconstructed demo datasets and the original source files. Full SQL/Python validation parity, production orchestration, identity governance, incremental redemption processing and billion-record performance testing remain pending.
 
 ## Repository map
 
@@ -106,3 +105,48 @@ Live Snowflake demo testing has been completed using reconstructed sample datase
 ## Submission
 
 Review and run everything yourself. Do not claim the SQL was deployed or the actual source files were processed unless you do so. Use real incremental commits while reviewing/adjusting the solution; no fabricated commit history. Create a public repository only after confirming sample-data publication is allowed. Submit the actual repository URL to the recruiter.
+
+## Final Original Dataset Validation
+
+Successfully tested the original source files using Python and live Snowflake on December 9, 2026.
+
+| Validation | Result |
+|---|---|
+| Automated tests | 14/14 passed |
+| Raw member records | 14 |
+| Valid staging records | 13 |
+| Current members | 13 |
+| Rejected records | 1 |
+| Redemption transactions | 2 |
+| Data quality errors | 1 |
+| Data quality warnings | 2 |
+| Duplicate members | 0 |
+| Duplicate transactions | 0 |
+| Unmatched redemptions | 0 |
+| Country migration test | Passed |
+
+### Data Quality Findings
+
+One invalid enrollment date resulted in record rejection.
+Snowflake reported two additional warnings compared
+with Python.
+
+### Migration Test Reproduction
+
+1. Complete the baseline ETL demo.
+2. Clone ETL into MIGRATION_TEST.
+3. Insert a synthetic newer version of member 223457
+   with country IND, feed date 2024-01-16 and a
+   distinct raw identifier.
+4. Execute sql/migration_validation.sql.
+5. Verify USA count is 0, India count is 1 for
+   this member, and total current members remain 12.
+
+### Testing Scope
+
+Original country files were processed alongside
+the global sample records and sample redemption feed
+in a separate ORIGINAL_TEST schema.
+
+Production-scale performance has not been tested.
+Original source files are excluded from the repository.
