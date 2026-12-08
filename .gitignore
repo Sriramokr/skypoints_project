@@ -1,0 +1,8 @@
+__pycache__/
+.pytest_cache/
+.venv/
+*.sqlite
+*.sqlite-*
+output/
+data/private/
+.env
