@@ -1,5 +1,74 @@
-# SkyPoints Data Engineering Project
+# SkyPoints | Data engineering assessment
 
-Incubyte Data Engineer Technical Assessment.
+A batch-oriented member-profile and mileage-redemption pipeline for a global airline loyalty program. This repository provides a runnable Python/SQLite reference implementation and a Snowflake SQL deployment blueprint. The reference implementation is for local verification, not a claim of billion-row performance.
 
-Airline Loyalty Data Pipeline using Python, Snowflake SQL and Pytest.
+## Run locally
+
+Python 3.10+; no external service or credentials needed for the screenshot demo. From the repository root:
+
+```bash
+python -m venv .venv
+# Windows PowerShell: .venv\Scripts\Activate.ps1
+# macOS/Linux: source .venv/bin/activate
+python -m pip install -r requirements.txt
+python -m pytest -q
+python -m src.pipeline --demo
+```
+
+The demo uses `2024-01-15` for feed/as-of dates (chosen to match the example redemption feed), not the actual unknown delivery date. Inspect `output/` for CSV exports and a SQLite database. To replay, rerun the command; totals remain unchanged. Use a fresh database for an unrelated demo or changes to the identity policy.
+
+### Original input files
+
+The supplied materials were screenshots, not the binary XLSX/CSV files. `data/demo/AUS.csv`, `USA.csv` and `IND.csv` are **reconstructions** of visible cells; hashes represent unreadable cells. Do not interpret them as literal original values. `global.psv` and `redemption.json` reproduce the assessment examples. Do not publish employer-provided data without permission; replace these demo inputs with fabricated examples if required by confidentiality terms.
+
+When originals are available, put them under ignored `data/private/`, verify exact headers/date formats, and run (replace dates with actual delivery and reporting dates):
+
+```bash
+python -m src.pipeline --member AUS=data/private/AUS.xlsx --member USA=data/private/USA.csv --member IND=data/private/IND.csv --feed-date 2024-01-15 --as-of 2024-01-15 --db output/original.sqlite --output output/original
+```
+
+Optional `--member GLOBAL=path.psv`, `--redemption path.json` (or JSONL) and `--identity-map mapping.csv` can be added. Mapping CSV fields: `source,member_id,member_key`. Use a reliable master identity crosswalk; never infer identity from matching names. A new mapping version requires deliberate historical reprocessing into a fresh database.
+
+## Verified demo results
+
+| Metric | Count |
+|---|---:|
+| Raw member records | 14 |
+| Valid staging versions | 12 |
+| Current members | 12 |
+| Australia | 3 |
+| USA | 4 |
+| India | 3 |
+| Philippines | 1 |
+| Canada | 1 |
+| Flattened transactions | 2 |
+| Quality issues | 10 (2 errors, 8 warnings) |
+
+The total includes five global sample records plus nine country sample records. Two rows fail mandatory enrollment date validation. The original data may give different totals. The tests exercise cross-country migration with an explicitly shared identity, late delivery, conflicting versions, replay, date parsing, age and stale boundaries. See `docs/design.md` and `docs/demo.md`.
+
+## Snowflake deployment (requires a Snowflake account)
+
+1. Select the intended database/schema and warehouse. Execute `sql/01_create_tables.sql`.
+2. Export canonical raw envelopes locally:
+
+```bash
+python -m src.export_landing --feed-date 2024-01-15 --member AUS=data/demo/AUS.csv --member USA=data/demo/USA.csv --member IND=data/demo/IND.csv --member GLOBAL=data/demo/global.psv --redemption data/demo/redemption.json
+```
+
+3. Configure a stage/file format; upload generated JSONL to the separate members and redemptions stage paths, then execute the COPY statements in `sql/00_bulk_load_example.sql`. Supply an actual manifest date for each batch. If a load fails, investigate and retain the rejected file. Check uniqueness in the identity crosswalk before continuing.
+4. Execute `02_staging_load.sql` through `05_data_validation.sql` in numerical order within the same session (session variables set in 02). For subsequent batches, repeat load and transformations with updated variables. Use a single authorized writer. Review all quality errors and the zero-row assertions; do not mark a batch complete until the checks pass.
+5. Query `redemption_with_profile` and `member_profile_live` for demonstration. The physical country tables reflect their last materialized age/stale values; the live view recalculates them daily.
+
+**Verification boundary:** Snowflake SQL is authored but has not been executed against a Snowflake account. Local SQLite tests are not a substitute for Snowflake integration tests. Validate SQL syntax, COPY permissions, data types, transaction behavior and query plans in the target environment. The Snowflake and local implementations share business policy, but the SQL validation codes and optional-field normalization are not identical. Production orchestration, performance tests, identity crosswalk governance and incremental redemption processing remain implementation work.
+
+## Repository map
+
+- `src/`: ingestion, validation, transformation, CLI and Snowflake landing export.
+- `sql/`: warehouse DDL, loading, transformation, JSON flattening and checks.
+- `tests/`: repeatable local automated tests.
+- `data/demo/`: screenshot transcriptions and assessment examples.
+- `docs/`: assumptions, architecture, demo and AI-use notes.
+
+## Submission
+
+Review and run everything yourself. Do not claim the SQL was deployed or the actual source files were processed unless you do so. Use real incremental commits while reviewing/adjusting the solution; no fabricated commit history. Create a public repository only after confirming sample-data publication is allowed. Submit the actual repository URL to the recruiter.
