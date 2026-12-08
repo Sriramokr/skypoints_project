@@ -59,7 +59,41 @@ python -m src.export_landing --feed-date 2024-01-15 --member AUS=data/demo/AUS.c
 4. Execute `02_staging_load.sql` through `05_data_validation.sql` in numerical order within the same session (session variables set in 02). For subsequent batches, repeat load and transformations with updated variables. Use a single authorized writer. Review all quality errors and the zero-row assertions; do not mark a batch complete until the checks pass.
 5. Query `redemption_with_profile` and `member_profile_live` for demonstration. The physical country tables reflect their last materialized age/stale values; the live view recalculates them daily.
 
-**Verification boundary:** Snowflake SQL is authored but has not been executed against a Snowflake account. Local SQLite tests are not a substitute for Snowflake integration tests. Validate SQL syntax, COPY permissions, data types, transaction behavior and query plans in the target environment. The Snowflake and local implementations share business policy, but the SQL validation codes and optional-field normalization are not identical. Production orchestration, performance tests, identity crosswalk governance and incremental redemption processing remain implementation work.
+## Live Snowflake Validation
+
+Successfully tested the ETL pipeline in a live Snowflake trial environment on December 9, 2026.
+
+| Validation | Result |
+|---|---|
+| Snowflake tables created | 12 |
+| Raw member records | 14 |
+| Valid staging records | 12 |
+| Current members | 12 |
+| Flattened redemption transactions | 2 |
+| Duplicate member keys | 0 |
+| Data quality errors | 2 |
+| Data quality warnings | 9 |
+| Member profile and redemption join | Passed |
+| Latest-record-wins migration | Passed |
+| Migration consistency validation | Passed |
+
+### Country Migration Test
+
+A newer member record was introduced in an isolated test schema to simulate migration from USA to India.
+
+- Old country record removed successfully.
+- Latest country record retained successfully.
+- Total current members remained unchanged at 12.
+- Original ETL member country remained unchanged.
+
+### Data Quality Observations
+
+Snowflake detected 2 invalid enrollment dates, 5 invalid DOB warnings and 4 flight-date warnings. The additional warning compared with Python relates to different handling of an invalid enrollment date.
+
+### Verification Boundary
+
+Live Snowflake demo testing has been completed using reconstructed sample datasets. Original source-file validation, full SQL/Python validation parity, production orchestration, identity governance, incremental redemption processing and billion-record performance testing remain pending.
+
 
 ## Repository map
 
