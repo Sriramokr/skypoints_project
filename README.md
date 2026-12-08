@@ -1,6 +1,6 @@
-# SkyPoints | Airline Loyalty Data Pipeline
+# SkyPoints | Data Engineering Assessment
 
-SkyPoints is a batch ETL pipeline for processing airline loyalty member profiles and mileage-redemption transactions across Australia, the USA, India, the Philippines and Canada. It standardizes country-specific feeds, validates records, maintains the latest member profile and routes members to the appropriate country tables.
+SkyPoints is a batch ETL pipeline for processing member profiles and mileage-redemption transactions across Australia, the USA, India, the Philippines and Canada. It standardizes country-specific feeds, validates records, maintains the latest member profile and routes members to the appropriate country tables.
 
 The project includes a Python/SQLite implementation for local testing and a Snowflake SQL implementation for warehouse processing. Both were tested with the assessment inputs.
 
@@ -129,10 +129,17 @@ See [Original input validation](docs/original_input_validation.md) and [Executio
 | `sql/` | Warehouse DDL, loading, transformations and validation |
 | `tests/` | Automated tests for business rules and file formats |
 | `data/demo/` | Demonstration fixtures |
-| `docs/` | Architecture, execution notes, test results and AI usage |
+| `docs/` | Architecture, execution notes and validation results |
 
 ## Scope and limitations
 
-The implementation has been tested on the assessment-sized datasets in Python and a live Snowflake trial environment. The design for billion-record workloads is a proposal, not a measured performance result. Production orchestration, load testing, identity crosswalk governance, incremental redemption processing and full Python/Snowflake validation parity remain future work. Date-format and identity assumptions require confirmation against production source contracts.
+The pipeline was tested on the assessment datasets using Python and a live Snowflake trial environment. Billion-record performance has not been measured. Python and Snowflake currently differ in optional-field validation. Date-format and identity assumptions require confirmation against production source contracts.
 
-AI assistance was used during development and testing; details are recorded in [AI usage](docs/ai_usage.md).
+## Future Improvements
+
+- Add production orchestration and monitoring.
+- Benchmark large-volume workloads.
+- Strengthen identity crosswalk governance.
+- Implement incremental redemption processing.
+- Align validation behavior across Python and Snowflake.
+
