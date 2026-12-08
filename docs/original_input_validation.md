@@ -1,4 +1,4 @@
-# Original input validation
+# Original Data Validation
 
 The original `AUS.xlsx`, `USA(in).csv` and `IND.xlsx` files were processed with the global and redemption examples in a separate local SQLite database and in Snowflake's `SKYPOINTS_DB.ORIGINAL_TEST` schema. Both runs used January 15, 2024 as the comparison feed and reporting date; it is not the actual file delivery date.
 
@@ -18,7 +18,7 @@ The original `AUS.xlsx`, `USA(in).csv` and `IND.xlsx` files were processed with 
 | Quality errors | 2 | 1 | 1 |
 | Quality warnings | 8 | 0 | 2 |
 
-*The Canada cell in the Snowflake country result was obscured; one is the expected value, consistent with the current-member total and the other visible country counts.
+*Canada: expected count of 1; the individual Snowflake result was not visible in the captured output.
 
 The original country files contain nine records, of which eight are accepted. The remaining record has an invalid mandatory Australian enrollment date (`2021-13-13`). Dates that were unreadable in the initial previews are available in the original files. A missing optional DOB remains null. Country-local identity keys are unchanged.
 
@@ -30,7 +30,7 @@ Snowflake reported one `enrollment:INVALID` error, one `dob:INVALID` warning and
 - Export typed Excel dates using the source-specific format expected by the Snowflake parser.
 - Add three regression tests to the existing 11-test suite.
 
-The complete suite passed in Codespaces (14 tests, 0.15 seconds). The original-input Snowflake run produced zero duplicate current members, zero duplicate transaction keys and zero unmatched redemption transactions.
+All 14 tests passed in Codespaces (0.15 seconds). The original-input Snowflake run produced zero duplicate current members, zero duplicate transaction keys and zero unmatched redemption transactions.
 
 ## Reproduction
 

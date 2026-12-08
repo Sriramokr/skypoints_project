@@ -1,6 +1,6 @@
-# Execution and migration guide
+# Execution and Migration
 
-## Local demonstration
+## Local Test
 
 From the repository root, install the dependencies and run:
 
@@ -17,7 +17,7 @@ The Python tests cover source parsing, member identity, age and staleness bounda
 python -m pytest -q -k country_migration
 ```
 
-## Snowflake demonstration
+## Snowflake Test
 
 Follow the Snowflake execution sequence in the README to load the bundled data into `SKYPOINTS_DB.ETL`. The baseline test date is `2024-01-15`. The warehouse demo produced 12 current members and two flattened transactions. `REDEMPTION_WITH_PROFILE` joins those transactions to the current member profile. The sample contains 12,000 completed miles and 5,000 pending miles; pending transactions are not finalized redemptions.
 
@@ -61,7 +61,7 @@ Run `sql/migration_validation.sql` in a single session. It uses `batch_date` and
 | Total current members | 12 |
 | Baseline country | USA |
 
-The SQL setup example above documents how to construct the same test scenario; the exact example statement has not been independently re-executed. The recorded migration outcome is from the live test performed during the assessment.
+The migration result was verified in Snowflake. The setup statement above is a reproduction example; that exact statement has not been rerun.
 
 ## Original-input run
 

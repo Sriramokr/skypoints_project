@@ -1,4 +1,4 @@
-# Architecture and design decisions
+# Pipeline Design
 
 ```mermaid
 flowchart TD
@@ -15,9 +15,9 @@ flowchart TD
   C --> F
 ```
 
-## Data contracts and assumptions
+## Source Rules
 
-| Concern | Resolution / open question |
+| Concern | Handling |
 |---|---|
 | Global member ID vs name marked key | The assessment dictionary marks Member Name as key, but names are not unique or stable. A global member ID is the preferred key. The production key contract remains a source-owner decision. |
 | Repeated country-local IDs | IDs 1–3 appear in multiple source feeds with different names. Use source-scoped IDs unless a trusted identity map proves equivalence. Matching local IDs alone does not establish a shared identity. |
@@ -38,12 +38,12 @@ flowchart TD
 
 Proposed convention: `members_<country>_YYYYMMDD_HHMMSS.<csv|xlsx|psv>` and `redemptions_<partner>_YYYYMMDD_HHMMSS.jsonl.gz`. Delivery manifest includes feed date, event timestamp or monotonic sequence, source, file checksum, record count, schema version and object path. Store raw data in encrypted object storage, partitioned by source and delivery date, immutable according to retention policy. The demo filenames omit delivery date; CLI provides it. Header and date compatibility were tested on the original country files. Production delivery and schema contracts still require confirmation.
 
-## Production at billions of rows/day
+## Production Design
 
 At 1 billion records per day the average arrival rate is about 11,574 records/sec, before peak factors; actual byte volume depends on measured record size. Use object-storage landing, compressed parallel files, and Snowflake COPY or Snowpipe with manifest-based idempotency. Avoid single-file bottlenecks, row-by-row inserts and Excel as the production format. Normalize source-specific schemas in parallel before landing, preferably with distributed compute or warehouse SQL. Preserve raw lineage and deterministic version fingerprints. Use affected-key joins against historical versions, or maintain an indexed/clustered current-state lookup plus latest version metadata, so the entire history is not rescanned for every batch. For a migration, atomically delete the previous country membership and insert the latest in the new country table; serialize or partition writes to prevent races. Use a single canonical table and per-country views where physical separation is not mandatory; here physical tables meet the assessment. Add new countries through controlled configuration and DDL, not untrusted dynamic SQL.
 
 For redemptions use LATERAL FLATTEN on VARIANT, persist transaction-level keys, and incrementally MERGE affected transaction keys. The included SQL uses a full refresh for clarity at assessment scale; an incremental transaction strategy is required at production scale. Partition or cluster based on actual query profiles; use Snowflake warehouse scaling and cost controls. Schedule Tasks/Streams or orchestration with retry policy, alerts, audit counts and checkpointing. Acknowledge manifests only after validation and publish. Reconcile raw counts to accepted and rejected rows, uniqueness, country exclusivity, nulls, referential integrity and duplicate/replay counts. Track freshness, error rates and warehouse cost. For daily changing age/stale metrics, use live views or scheduled snapshot refresh. Protect DOB and member IDs using least-privilege roles, masking, encryption and retention controls.
 
-## Trade-offs and limitations
+## Limitations
 
-The reference implementation favors repeatable, inspectable correctness over throughput: SQLite is single-node, refreshes all current records and redemptions, and keeps structured issue history. Production needs incremental affected-key redemption processing and load/operational tests. The demonstration fixtures are reconstructed from the initial previews, and the original country files have since been tested in Python and a live Snowflake trial account. Aggregate member and transaction counts agree for the original-input run. Optional-field quality results differ, so complete SQL/Python validation parity is not established. Production-scale throughput and operational behavior have not been measured. Treat input as append-only daily profile events, not full snapshots implying deletions. If a source contract includes deletions/tombstones, add explicit handling before deployment.
+For the assessment, SQLite is single-node, refreshes all current records and redemptions, and keeps structured issue history. Production needs incremental affected-key redemption processing and load/operational tests. The demonstration fixtures are reconstructed from the initial previews, and the original country files have since been tested in Python and a live Snowflake trial account. Aggregate member and transaction counts agree for the original-input run. Optional-field quality results differ, so complete SQL/Python validation parity is not established. Production-scale throughput and operational behavior have not been measured. Treat input as append-only daily profile events, not full snapshots implying deletions. If a source contract includes deletions/tombstones, add explicit handling before deployment.

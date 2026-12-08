@@ -1,3 +1,3 @@
-# Development and AI usage
+# Development Notes
 
-ChatGPT assisted with requirement analysis, code and test generation, debugging, demonstration fixtures and documentation. The pipeline was executed in GitHub Codespaces and Snowflake. The 14 automated test results, original-input validation and country migration checks are documented in the README and validation notes.
+ChatGPT was used for requirement analysis, implementation, test generation, debugging and documentation. I ran the Python tests in Codespaces and executed the Snowflake pipeline and migration checks. Results and limitations are recorded in the validation notes.
